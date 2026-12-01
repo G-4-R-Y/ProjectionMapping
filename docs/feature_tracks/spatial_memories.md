@@ -51,3 +51,9 @@ saturation, calibrated projector latency, track jitter, resource cleanup and pro
 ## Constraints
 No GitHub Actions; no third-party media without a clear license; assets reproducible;
 browser demo cannot silently gain remote execution; WebGL2 preview is not projector-tested.
+
+## 2026-12-01 — imported point integrity (research branch)
+- Independent importer fix inspired by SplatTransform's non-finite chunk isolation: exact PLY header delimiter, finite double-precision normalization, byte RGB scaling and finite fallback for bad colors. Keep existing size/point limits; no splat renderer or new format.
+- Existing bootstrap and extended parser suite passed 40 assertions in isolated V8 with mocks/shims. Native Node, full project tests and real scan/GPU/projector acceptance remain pending. Reconcile overlapping Spore Grove #14 files at merge.
+- Pendulum's matched camera/geometry/audio loop (Nov 27) is a reference for the planned authorable camera path; do not create another disconnected scene before the pending forest/spore/kelp art checks.
+- [Research sweep](../research_sweeps/2026-12-01.md).

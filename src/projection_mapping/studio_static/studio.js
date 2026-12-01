@@ -163,16 +163,24 @@ void main() {
     const count=points.length/7; if(!count) throw new Error('Empty point cloud.');
     const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
     for(let i=0;i<points.length;i+=7) for(let j=0;j<3;j++) {min[j]=Math.min(min[j],points[i+j]);max[j]=Math.max(max[j],points[i+j]);}
-    const center=min.map((v,j)=>(v+max[j])/2),extent=Math.max(...max.map((v,j)=>v-min[j]));
-    const scale=8/Math.max(extent,1e-5);
+    // Normalize in JS double precision before narrowing to GPU Float32.
+    // Halving before subtraction also keeps opposite extreme finite values bounded.
+    const center=min.map((v,j)=>v/2+max[j]/2);
+    const halfExtent=Math.max(...max.map((v,j)=>v/2-min[j]/2));
+    const scale=4/Math.max(halfExtent,5e-6);
     for(let i=0;i<points.length;i+=7) {
       points[i]=(points[i]-center[0])*scale;points[i+1]=(points[i+1]-center[1])*scale;
       points[i+2]=(points[i+2]-center[2])*scale-12;
     }
-    return points;
+    return new Float32Array(points);
   }
   const MAX_POINTS=130000,MAX_BYTES=40*1024*1024;
-  function cloudRows(rows,ix,iy,iz,ir=-1,ig=-1,ib=-1,count=rows.length) {
+  function cloudColor(raw,denom=null) {
+    if(!raw.every(Number.isFinite))return [.86,.89,.91];
+    const divisor=denom??(Math.max(...raw)>1?255:1);
+    return raw.map(v=>Math.max(0,Math.min(1,v/divisor)));
+  }
+  function cloudRows(rows,ix,iy,iz,ir=-1,ig=-1,ib=-1,count=rows.length,colorDenom=null) {
     if([ix,iy,iz].some(i=>i<0)) throw new Error('Point cloud needs x, y and z coordinates.');
     const out=[],step=Math.max(1,Math.ceil(count/MAX_POINTS));
     for(let k=0;k<Math.min(count,rows.length);k+=step) {
@@ -180,11 +188,9 @@ void main() {
       const xyz=[Number(v[ix]),Number(v[iy]),Number(v[iz])];if(!xyz.every(Number.isFinite))continue;
       const hasColor=ir>=0&&ig>=0&&ib>=0;
       const raw=hasColor?[Number(v[ir]),Number(v[ig]),Number(v[ib])]:[.86,.89,.91];
-      const rgb=raw.every(Number.isFinite)?raw:[.86,.89,.91];
-      const denom=Math.max(...rgb)>1?255:1;
-      point(out,...xyz,...rgb.map(x=>Number.isFinite(x)?Math.max(0,Math.min(1,x/denom)):.8),k/count);
+      point(out,...xyz,...cloudColor(raw,colorDenom),k/count);
     }
-    return normalizeCloud(new Float32Array(out));
+    return normalizeCloud(out);
   }
   function parseTextCloud(text,extension) {
     let lines=text.split(/\r?\n/).filter(l=>l.trim() && !l.trim().startsWith('#'));
@@ -195,12 +201,17 @@ void main() {
   const numericTypes={char:[1,'getInt8'],int8:[1,'getInt8'],uchar:[1,'getUint8'],uint8:[1,'getUint8'],short:[2,'getInt16'],int16:[2,'getInt16'],ushort:[2,'getUint16'],uint16:[2,'getUint16'],int:[4,'getInt32'],int32:[4,'getInt32'],uint:[4,'getUint32'],uint32:[4,'getUint32'],float:[4,'getFloat32'],float32:[4,'getFloat32'],double:[8,'getFloat64'],float64:[8,'getFloat64']};
   function parsePly(buffer) {
     const bytes=new Uint8Array(buffer),endMark=new TextEncoder().encode('end_header');
-    let marker=-1;for(let i=0;i<Math.min(bytes.length-endMark.length,65536);i++){
+    let marker=-1,body=-1;
+    for(let i=0;i+endMark.length<Math.min(bytes.length,65536);i++){
+      if(i>0&&bytes[i-1]!==10)continue; // exact header line, not a comment substring
       let match=true;for(let j=0;j<endMark.length;j++)if(bytes[i+j]!==endMark[j]){match=false;break;}
-      if(match){marker=i+endMark.length;break;}
+      if(!match)continue;
+      const end=i+endMark.length;
+      if(bytes[end]===10){marker=end;body=end+1;break;}
+      if(bytes[end]===13&&bytes[end+1]===10){marker=end;body=end+2;break;}
     }
+    // Consume exactly one LF or CRLF. The binary payload can itself begin with 0x0a or 0x0d.
     if(marker<0)throw new Error('PLY header missing or too large.');
-    let body=marker;while(body<bytes.length&&(bytes[body]===10||bytes[body]===13))body++;
     const header=new TextDecoder().decode(bytes.subarray(0,marker));
     if(!header.startsWith('ply'))throw new Error('Invalid PLY file.');
     const fmt=/^format\s+(\S+)\s+1\.0\s*$/m.exec(header)?.[1];
@@ -214,9 +225,11 @@ void main() {
     const ix=properties.findIndex(x=>x.name==='x'),iy=properties.findIndex(x=>x.name==='y'),iz=properties.findIndex(x=>x.name==='z');
     const ir=properties.findIndex(x=>x.name==='red'),ig=properties.findIndex(x=>x.name==='green'),ib=properties.findIndex(x=>x.name==='blue');
     if([ix,iy,iz].some(i=>i<0))throw new Error('PLY needs x/y/z vertex properties.');
+    // Byte RGB has a declared 0..255 scale even when a dark vertex uses only 0 or 1.
+    const colorDenom=[ir,ig,ib].every(i=>i>=0&&['uchar','uint8'].includes(properties[i].type))?255:null;
     if(fmt==='ascii'){
       const rows=new TextDecoder().decode(bytes.subarray(body)).split(/\r?\n/).slice(0,count).map(l=>l.trim().split(/\s+/));
-      return cloudRows(rows,ix,iy,iz,ir,ig,ib,count);
+      return cloudRows(rows,ix,iy,iz,ir,ig,ib,count,colorDenom);
     }
     if(fmt!=='binary_little_endian')throw new Error('Only ASCII and binary little-endian PLY are supported.');
     let stride=0;for(const p of properties){if(!numericTypes[p.type])throw new Error(`Unsupported PLY type: ${p.type}`);stride+=numericTypes[p.type][0];}
@@ -226,10 +239,10 @@ void main() {
       for(const p of properties){const [length,getter]=numericTypes[p.type];row.push(view[getter](offset,true));offset+=length;}
       const xyz=[row[ix],row[iy],row[iz]];if(!xyz.every(Number.isFinite))continue;
       const hasColor=ir>=0&&ig>=0&&ib>=0;
-      const rgb=hasColor?[row[ir]/255,row[ig]/255,row[ib]/255]:[.86,.89,.91];
-      point(out,...xyz,...rgb.map(v=>Math.max(0,Math.min(1,v))),i/count);
+      const raw=hasColor?[row[ir],row[ig],row[ib]]:[.86,.89,.91];
+      point(out,...xyz,...cloudColor(raw,colorDenom),i/count);
     }
-    return normalizeCloud(new Float32Array(out));
+    return normalizeCloud(out);
   }
   async function imageRelief(file) {
     const bitmap=await createImageBitmap(file);

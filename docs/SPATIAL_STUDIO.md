@@ -52,3 +52,7 @@ python -m projection_mapping.studio_server --no-open
 ```
 
 Web smoke uses a mocked WebGL2 interface to verify loading and ASCII/binary PLY, *not* real shader compilation. Run the visual/GPU test locally. GitHub Actions CI must remain disabled.
+
+## Experimental import integrity patch (2026-12-01)
+
+The Dec 1 research branch hardens ordinary ASCII and binary little-endian XYZRGB PLY parsing: exact header line termination, no accidental consumption of newline-valued binary bytes, double-precision normalization before GPU float32 upload, declared byte RGB scale and finite color fallback. No new formats or renderer dependencies. See [dated sweep](research_sweeps/2026-12-01.md) for fixtures and limitations. Mock-WebGL/isolated V8 checks passed; native Node, real browser/scan/projector tests remain pending.
