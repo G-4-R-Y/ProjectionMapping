@@ -257,3 +257,6 @@ See docs/SPATIAL_STUDIO.md and docs/feature_tracks/spatial_memories.md.
 8. Then integrate performer/audio/room state and neural skinning into one coherent stage system.
 
 The standard for promoted work is not merely “works”. The standard is **worth filming and projecting**. The standard for an early experiment is different: **does it teach us something or open a path worth refining?**
+
+## 2026-12-01 research handoff (separate branch)
+SplatTransform's Nov 25 non-finite isolation work prompted an original Studio importer audit. Old header scanning could mistake comments or first binary newline bytes for delimiters, early float32 conversion could poison/collapse geometry, and byte RGB scale could turn near-black into full intensity. Patched existing parser, not renderer; verified exact branch JS and extended mock test in isolated V8 (40 assertions, with Node/ASCII codec/timer shims). Native Node and full suite, real browser/scan/GPU/projector remain unverified. Reconcile #14's overlapping files at merge; #10/#12/#13/#14/#15 remain open. No Actions or new dependencies. FACADE is the strongest next research candidate: design independent synthetic calibration QA before real holdout validation. Read docs/research_sweeps/2026-12-01.md for dated sources and deferrals.
