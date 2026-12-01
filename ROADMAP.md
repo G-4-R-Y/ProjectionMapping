@@ -641,3 +641,9 @@ Research discipline:
 - E21 -> cross-cutting real-GL visual smoke / shader compile / Event Horizon seam regression
 
 When adding an experiment, link it to a milestone **and update the corresponding feature track** so research prototypes, failures, good presets, measurements and product progress stay synchronized.
+
+## Research branch — 2026-12-01
+- M10/Spatial Memories: importer integrity patch implemented on separate research branch (not merged), isolated V8/mock checks passed, native Node and real scan/browser/projector validation pending. No new dependencies. Reconcile #14 before merge.
+- M1/M4/M5: [FACADE](https://github.com/RobotWhiteBread/FACADE-dev) motivates an independent virtual-room calibration QA fixture; synthetic error must remain separate from actual projector results. No engine integration yet.
+- M4/M7: Pendulum and Shader Effects v5 are art references (coherent camera loops, chromatic glass, GPU recovery); TypeGPU Kit is a modular renderer reference. Preserve existing renderer; iterate the open visual prototypes before adding another default.
+- M3: ZenAttention is Blackwell-only, not compatible with the Ada target GPUs. No dependency or checkpoint additions. [Full Dec 1 research sweep](docs/research_sweeps/2026-12-01.md).
