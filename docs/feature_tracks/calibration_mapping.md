@@ -36,3 +36,6 @@ A projector/camera system that can be set up repeatably, knows where every valid
 
 ## Metrics
 Reprojection error, dense-map confidence/coverage, moving-target registration error vs speed, motion-to-photon latency p50/p95, calibration time and repeatability.
+
+## 2026-12-01 research candidate: synthetic ground-truth QA
+[FACADE](https://github.com/RobotWhiteBread/FACADE-dev) (MIT, Dec 1 robust pose and projector-window commits) illustrates a virtual room with known projector/camera geometry, outlier-resistant pose, structured-light decode and radiometry. Its published errors are simulated, not physical validation. Before adding new dependencies, plan an independent synthetic fixture using our existing Gray-code/homography path: known planar and multiface geometry, pixel correspondences, outliers, coverage, per-plane and holdout reprojection error; then physical holdout points with the real rig. Defer full browser renderer and remote/model bridge. [Dec 1 sweep](../research_sweeps/2026-12-01.md).
