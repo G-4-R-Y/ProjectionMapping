@@ -641,3 +641,9 @@ Research discipline:
 - E21 -> cross-cutting real-GL visual smoke / shader compile / Event Horizon seam regression
 
 When adding an experiment, link it to a milestone **and update the corresponding feature track** so research prototypes, failures, good presets, measurements and product progress stay synchronized.
+
+### 2026-12-08 research — camera journeys / spatial playback (M10)
+
+- 🧪 Independent periodic camera-pose sampler and Observatory preset on weekly research branch; 51 isolated numerical checks passed, no renderer wiring or hardware validation. See [Dec 8 sweep](docs/research_sweeps/2026-12-08.md).
+- Next: reconcile open Studio PRs, apply pose in opt-in view matrix, check collision/clearance, arc-length speed and projector motion comfort; retain legacy forest controls.
+- Candidates only: VMapper surface detection/NDI/Syphon (license/platform review), SplatTransform strict INRIA PLY, Cesium splat fragment materials and disposal, TypeGPU resolution controls, Vidu S3 (custom license/multi-GPU), MotionCast/Reflex. No dependency changes.
