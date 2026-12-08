@@ -51,3 +51,7 @@ saturation, calibrated projector latency, track jitter, resource cleanup and pro
 ## Constraints
 No GitHub Actions; no third-party media without a clear license; assets reproducible;
 browser demo cannot silently gain remote execution; WebGL2 preview is not projector-tested.
+
+## 2026-12-08 — camera journeys research prototype
+
+Original standalone periodic cubic B-spline pose sampler plus 24 s Observatory preset and numerical tests. Produces 1440 position/target samples at 60 FPS, no duplicated terminal sample; no constant speed or collision guarantee. 51 isolated JS assertions passed, native Node CLI/full suite/browser/GPU/projector untested. Not yet connected to WebGL2 (existing renderer only has forest travel + yaw/pitch); no conflict with open scene/import patches. Next: opt-in full camera view, world units/clearance, arc-length timing, manual override, recorded 60 s loop/black-floor QA. See [weekly report](../research_sweeps/2026-12-08.md).
