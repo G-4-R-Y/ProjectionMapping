@@ -257,3 +257,7 @@ See docs/SPATIAL_STUDIO.md and docs/feature_tracks/spatial_memories.md.
 8. Then integrate performer/audio/room state and neural skinning into one coherent stage system.
 
 The standard for promoted work is not merely “works”. The standard is **worth filming and projecting**. The standard for an early experiment is different: **does it teach us something or open a path worth refining?**
+
+## 2026-12-08 camera-journey handoff
+
+Weekly branch adds a standalone camera-pose sampler, not a new live scene. Splat Walkthrough Dec 4 launch / Dec 7 glide update inspired original periodic B-spline code (no third-party code or scan copied). 51 numerical assertions passed in isolated JS; native CLI/full suite/GPU/projector untested. Main and open PRs #10/#12–#16 untouched; renderer integration intentionally deferred to avoid overlap. Preserve +Y-up pose convention, bounded local config, deterministic sampling, no duplicate end frame. Next opt-in view transform after #14/#16 reconciliation, clearance/speed and projector art tests. See docs/research_sweeps/2026-12-08.md. No Actions enabled.
