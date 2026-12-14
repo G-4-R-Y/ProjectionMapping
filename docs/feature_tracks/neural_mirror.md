@@ -49,3 +49,7 @@ Video generation does not provide a hard guarantee; consistency comes from accum
 
 ## Metrics
 Inference FPS, p50/p95 inference time, neural frame age, submissions dropped, VRAM peak/free reserve, temporal flicker, warped-frame residual, neural-keyframe residual, identity/structure drift, display FPS, crash/recovery behavior.
+
+## 2026-12-14 research candidates
+
+[F2Edit](https://arxiv.org/abs/2612.13358) (Dec 8) suggests source-frame attention and region-selective inference; datacenter GPU benchmarks only. [SenseNova-Realita](https://github.com/OpenSenseNova/SenseNova-Realita) (Dec 10–11) offers persistent character state and chunk motion prompts; published single-5090 preset not a 4080 measurement, model weights have separate terms. No installation; retain flow-warp baseline, compare temporal/edge metrics first. [December report](../research/2026-12-14.md).

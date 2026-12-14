@@ -36,3 +36,7 @@ A projector/camera system that can be set up repeatably, knows where every valid
 
 ## Metrics
 Reprojection error, dense-map confidence/coverage, moving-target registration error vs speed, motion-to-photon latency p50/p95, calibration time and repeatability.
+
+## 2026-12-14 research candidate
+
+[Projector Time Map Calibration for Event-based Structured Light](https://arxiv.org/abs/2611.27412) (Nov 20) motivates explicit clock-offset and scan-timing QA; event sensor and code unverified. [Penumbra](https://github.com/alexanderalber/penumbra) 0.12.0 offers an independent structured-light/region/edge-blend reference on Windows. Neither replaces the actual RGB camera calibration or is integrated. See [December report](../research/2026-12-14.md).

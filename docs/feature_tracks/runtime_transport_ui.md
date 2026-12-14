@@ -38,3 +38,7 @@ A reliable visual-performance appliance: one persistent control deck, clean chil
 
 ## Metrics
 Launch time, crash recovery, stale process/GPU-context count, display FPS, copy count, capture->scanout latency, log completeness, setup clicks/time, installer success rate.
+
+## 2026-12-14 research candidate
+
+[Penumbra 0.12.0](https://github.com/alexanderalber/penumbra/commit/9a6ab17d9efafe8a4d6fa7f823001dcd5307e3dd) (Dec 10) is a Windows x64 DX12/Vulkan Spout/OSC comparison tool, MIT OR Apache-2.0 code, unsigned pre-1.0 build. No Linux/macOS desktop release validated; no automated launcher/control connection. Verify upstream executable and measure actual copies/latency; use manual local test, no Actions. [December report](../research/2026-12-14.md).

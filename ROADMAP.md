@@ -641,3 +641,16 @@ Research discipline:
 - E21 -> cross-cutting real-GL visual smoke / shader compile / Event Horizon seam regression
 
 When adding an experiment, link it to a milestone **and update the corresponding feature track** so research prototypes, failures, good presets, measurements and product progress stay synchronized.
+
+## December 2026 research sweep — 2026-12-14
+
+[Detailed findings and validation](docs/research/2026-12-14.md). Independent draft;
+no runtime or hardware status promoted. Open PRs #10, #12–#17 are not assumed merged.
+
+- 🧪 M1/M8: [event-based projector time-map calibration](https://arxiv.org/abs/2611.27412), Nov 20; specialized hardware/code unverified; prioritize RGB flash timing first.
+- 🧪 M1/M2/M7/M9/M11: [Penumbra 0.12.0](https://github.com/alexanderalber/penumbra/commit/9a6ab17d9efafe8a4d6fa7f823001dcd5307e3dd), Dec 10; promising Windows DX12/Vulkan external scan/blend/Spout/OSC comparator, unsigned pre-1.0 release; no automatic install.
+- 🟡 M4/M10 / Spatial Memories: offline NumPy voxel point-budget baseline implemented on research branch, 14 isolated tests passed; no Studio integration or hardware validation. Motivated by [Gaussian Splat Lite 1.11.1](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/blob/main/CHANGELOG.md), Nov 28; full Three.js renderer and 2.0 modifier preview remain candidates.
+- 🧪 M3/M4/M11: [F2Edit](https://arxiv.org/abs/2612.13358), Dec 8, and [SenseNova-Realita](https://github.com/OpenSenseNova/SenseNova-Realita), Dec 10–11; promising region-aware video and persistent characters, but GPU/weights/license gates block promotion.
+- 🧪 M4/M7: [ChromaGlass](https://github.com/jstevoh/chromaglass/commit/ef68eec71876faab87bf83b23bc05fdc64051e2d), Dec 14, WebGPU fluid/worker reference, license review required.
+
+Keep existing milestone numbering and core priority order; hardware verification and no-Actions policy unchanged.

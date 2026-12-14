@@ -257,3 +257,7 @@ See docs/SPATIAL_STUDIO.md and docs/feature_tracks/spatial_memories.md.
 8. Then integrate performer/audio/room state and neural skinning into one coherent stage system.
 
 The standard for promoted work is not merely “works”. The standard is **worth filming and projecting**. The standard for an early experiment is different: **does it teach us something or open a path worth refining?**
+
+## 2026-12-14 monthly research handoff
+
+December report: [docs/research/2026-12-14.md](docs/research/2026-12-14.md). Penumbra is a promising external Windows calibration/Spout comparator but not integrated. Gaussian Splat Lite inspired an original CPU-only spatial point-budget baseline on a separate research branch, 14 isolated tests passed (NumPy 2.3.5, not pinned NumPy <2); full repo tests and GPU validation pending. Preserve current Studio local-only CSP and do not assume open #10/#12–#17 merged. No Actions, dependency changes, new runtime endpoints or promotion. Next: real scan stride/voxel A/B, physical structured-light capture and Spout copy count, reconcile outstanding drafts before touching shared renderer.
