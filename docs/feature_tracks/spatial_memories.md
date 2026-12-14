@@ -51,3 +51,8 @@ saturation, calibrated projector latency, track jitter, resource cleanup and pro
 ## Constraints
 No GitHub Actions; no third-party media without a clear license; assets reproducible;
 browser demo cannot silently gain remote execution; WebGL2 preview is not projector-tested.
+
+## 2026-12-14 — offline point-budget baseline (research branch)
+
+[Gaussian Splat Lite 1.11.1](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/blob/main/CHANGELOG.md) motivates a spatial rather than stride-based import budget.
+`spatial_point_indices` in `src/projection_mapping/point_lod.py` is an original CPU-only reference; it keeps first source indices from a dyadic voxel grid, capped at one million input points. It can underfill and is sensitive to outliers and within-voxel order. 14 isolated tests passed; no runtime/browser port, true splats, GPU or physical validation. Run `python -m pytest -q tests/test_point_lod.py` in pinned environment; compare occupancy, frame time and real scan coverage before a browser implementation. See [December report](../research/2026-12-14.md).
