@@ -641,3 +641,7 @@ Research discipline:
 - E21 -> cross-cutting real-GL visual smoke / shader compile / Event Horizon seam regression
 
 When adding an experiment, link it to a milestone **and update the corresponding feature track** so research prototypes, failures, good presets, measurements and product progress stay synchronized.
+
+### 2026-12-15 research note — temporal history rejection (M3)
+- Experimental opt-in CPU keyframe disagreement gate in FlowTemporalStabilizer; default unchanged, no live CLI/UI switch. Eight isolated tests passed, pinned/full suite and rig pending. Compare black-floor ghosting, flicker and p95 CPU cost before promotion.
+- M9: Moonshine collaborative workflow/linear-light overlap reference only; M10: WorldWithin and Splat2View research pending code/license and target hardware evidence. See [weekly sweep](docs/research_sweeps/2026-12-15.md).
