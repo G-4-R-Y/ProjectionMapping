@@ -51,3 +51,6 @@ saturation, calibrated projector latency, track jitter, resource cleanup and pro
 ## Constraints
 No GitHub Actions; no third-party media without a clear license; assets reproducible;
 browser demo cannot silently gain remote execution; WebGL2 preview is not projector-tested.
+
+## 2026-12-15 research note
+WorldWithin (Dec 10) directly generates a persistent 3D Gaussian world; code/weight availability and target GPU viability unverified. Splat2View (Dec 10) suggests scoring reliable views before selecting authored camera paths (#17); research only. Babylon.js SOG v3 loader is an external compatibility candidate. Do not duplicate #18 point LOD or change the WebGL2 renderer. See [weekly report](../research_sweeps/2026-12-15.md).
