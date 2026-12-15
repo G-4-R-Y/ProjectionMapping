@@ -36,3 +36,6 @@ A projector/camera system that can be set up repeatably, knows where every valid
 
 ## Metrics
 Reprojection error, dense-map confidence/coverage, moving-target registration error vs speed, motion-to-photon latency p50/p95, calibration time and repeatability.
+
+## 2026-12-15 research note (M9)
+Moonshine's Dec 13 collaborative beta is an external TouchDesigner reference, not an open-source dependency: soft selection on shared surfaces, separate painted and automatically computed overlap masks, gamma-aware blending. Plan a synthetic light-linear overlap baseline and real projector radiometry QA before adding multi-projector runtime controls. No integration or hardware validation. See [weekly report](../research_sweeps/2026-12-15.md).
