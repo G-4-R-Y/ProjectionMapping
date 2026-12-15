@@ -49,3 +49,6 @@ Video generation does not provide a hard guarantee; consistency comes from accum
 
 ## Metrics
 Inference FPS, p50/p95 inference time, neural frame age, submissions dropped, VRAM peak/free reserve, temporal flicker, warped-frame residual, neural-keyframe residual, identity/structure drift, display FPS, crash/recovery behavior.
+
+## 2026-12-15 — experimental local history gate
+The FlowTemporalStabilizer now optionally rejects warped history at large local RGB disagreements via history_reject_threshold (None preserves default). Smoothstep between half threshold and full threshold; pre-blend residual stays comparable. Eight isolated tests passed; no pinned suite, live control, GPU or projector validation. This is a display-side heuristic, not TAA or occlusion detection. Benchmark disappearing highlights, camera cuts and style flicker against global blending with identical recorded inputs before promotion. See [weekly report](../research_sweeps/2026-12-15.md).

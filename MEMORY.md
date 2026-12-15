@@ -257,3 +257,6 @@ See docs/SPATIAL_STUDIO.md and docs/feature_tracks/spatial_memories.md.
 8. Then integrate performer/audio/room state and neural skinning into one coherent stage system.
 
 The standard for promoted work is not merely “works”. The standard is **worth filming and projecting**. The standard for an early experiment is different: **does it teach us something or open a path worth refining?**
+
+## 2026-12-15 weekly handoff
+TypeGPU Kit Dec 13 history-rejection update motivated an original opt-in local RGB disagreement gate in FlowTemporalStabilizer. Default is unchanged; synthetic disappeared-light regression passes but real ghosting/flicker tradeoff and p95 cost unmeasured. Eight isolated tests, matching source/test blob hashes; pinned environment/full suite blocked by checkout DNS and incompatible installed package versions. No live UI/CLI exposure or hardware claims. Monthly draft #18 already contains Dec 14 findings and point LOD; avoid duplication. See [weekly report](docs/research_sweeps/2026-12-15.md).
