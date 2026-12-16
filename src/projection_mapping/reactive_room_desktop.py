@@ -22,6 +22,13 @@ MODEL_ID = "depth-anything/Depth-Anything-V2-Small-hf"
 MODEL_REVISION = "b4769fd619394250528294b658587285526fab1c"
 # No executable model code, no wildcard downloads.
 MODEL_FILES = ("config.json", "preprocessor_config.json", "model.safetensors")
+# Optional devices and interactive staging; kept independent of the low-memory depth core.
+STAGE_PACKAGES = (
+    "moderngl>=5.12,<6", "glcontext>=3,<4",
+    "rtmlib>=0.0.16,<0.1", "onnxruntime>=1.20,<2",
+    "SoundCard>=0.4.6", "python-osc>=1.9,<2", "mido>=1.3,<2",
+    "python-rtmidi>=1.5,<2", "trimesh>=5,<6", "textual>=0.70",
+)
 PACKAGES = (
     "numpy>=1.26,<2", "opencv-python>=4.9,<4.12",
     "transformers>=4.45,<5",
@@ -85,7 +92,7 @@ def valid_model_dir(path: Path) -> bool:
     return path.is_dir() and all((path / f).is_file() and (path / f).stat().st_size > 0 for f in MODEL_FILES)
 
 
-def install_environment(home: Path, notify) -> None:
+def install_environment(home: Path, notify, *, full_stage: bool = False) -> None:
     import venv
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     home.mkdir(parents=True, exist_ok=True)
@@ -111,6 +118,11 @@ def install_environment(home: Path, notify) -> None:
     notify("Installing the remaining image, depth and RAM monitoring libraries...")
     subprocess.run([str(py), "-m", "pip", "install", "--disable-pip-version-check",
                     "--prefer-binary", *PACKAGES], check=True, timeout=1800, creationflags=flags)
+    if full_stage:
+        notify("Installing optional performer, audio, OpenGL and control tools...")
+        subprocess.run([str(py), "-m", "pip", "install", "--disable-pip-version-check",
+                        "--prefer-binary", *STAGE_PACKAGES],
+                       check=True, timeout=1800, creationflags=flags)
     notify("Downloading official Depth Anything V2 Small checkpoint...")
     script = (
         "from huggingface_hub import snapshot_download\n"
@@ -206,6 +218,7 @@ class ReactiveRoomApp:
         self.root.minsize(650, 570)
         self.root.configure(bg="#090d14")
         self.root.option_add("*Font", "Segoe UI 10")
+        self.full_stage = tk.BooleanVar(value=False)
         self.mode = tk.StringVar(value="liquid_worlds")
         self.source = tk.StringVar(value="synthetic")
         self.image = tk.StringVar()
@@ -243,6 +256,12 @@ class ReactiveRoomApp:
                     color="#63e7e8", bold=True).pack(fill="x", pady=(5, 0))
         self._label(pad, "The worker is monitored and terminated at the limit; this is not an OS hard quota.",
                     color="#93a8b8").pack(fill="x")
+        tk.Checkbutton(
+            pad, variable=self.full_stage,
+            text="Also install performer tracking, audio, OpenGL, MIDI and OSC tools (larger download)",
+            bg="#090d14", fg="#c8d7e2", selectcolor="#172133",
+            activebackground="#090d14", activeforeground="#49e6ed"
+        ).pack(anchor="w", pady=(2, 1))
         buttons = tk.Frame(pad, bg="#090d14")
         buttons.pack(fill="x", pady=(4, 10))
         self.install_btn = self._button(buttons, "INSTALL / REPAIR DEPENDENCIES", self.install, True)
@@ -317,7 +336,8 @@ class ReactiveRoomApp:
         self.install_btn.configure(state="disabled")
         def run():
             try:
-                install_environment(self.home, lambda s: self.events.put(("status", s)))
+                install_environment(self.home, lambda s: self.events.put(("status", s)),
+                                    full_stage=self.full_stage.get())
                 self.events.put(("complete", "Dependencies and model installed successfully."))
             except Exception as exc:
                 self.events.put(("error", f"Installation failed: {exc}"))
