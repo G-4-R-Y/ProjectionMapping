@@ -14,6 +14,7 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -92,7 +93,36 @@ def valid_model_dir(path: Path) -> bool:
     return path.is_dir() and all((path / f).is_file() and (path / f).stat().st_size > 0 for f in MODEL_FILES)
 
 
-def install_environment(home: Path, notify, *, full_stage: bool = False) -> None:
+def _setup_command(argv, *, home: Path, timeout: int, cancel: threading.Event | None):
+    """Run install steps without a console; log errors and allow cancellation."""
+    home.mkdir(parents=True, exist_ok=True)
+    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    opts = {"creationflags": flags} if os.name == "nt" else {"start_new_session": True}
+    with (home / "installer.log").open("ab") as log:
+        child = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT, **opts)
+        expires = time.monotonic() + timeout
+        while child.poll() is None:
+            if (cancel and cancel.is_set()) or time.monotonic() > expires:
+                if os.name == "nt":
+                    subprocess.run(
+                        ["taskkill", "/PID", str(child.pid), "/F", "/T"],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        timeout=8, creationflags=flags,
+                    )
+                else:
+                    try:
+                        os.killpg(child.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                child.wait(timeout=8)
+                raise RuntimeError("Setup cancelled or timed out. See installer.log.")
+            time.sleep(.12)
+        if child.returncode:
+            raise RuntimeError(f"Setup command exited {child.returncode}; see installer.log")
+
+
+def install_environment(home: Path, notify, *, full_stage: bool = False,
+                        cancel: threading.Event | None = None) -> None:
     import venv
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     home.mkdir(parents=True, exist_ok=True)
@@ -105,7 +135,7 @@ def install_environment(home: Path, notify, *, full_stage: bool = False) -> None
             if not launcher:
                 raise RuntimeError("Python 3.12 is required for first-time setup. Install it from python.org.")
             argv = [launcher, "-3.12", "-m", "venv", str(home / "environment")] if os.name == "nt" else [launcher, "-m", "venv", str(home / "environment")]
-            subprocess.run(argv, check=True, timeout=180, creationflags=flags)
+            _setup_command(argv, home=home, timeout=180, cancel=cancel)
         else:
             venv.EnvBuilder(with_pip=True).create(str(home / "environment"))
     notify("Installing CPU-only PyTorch wheels (avoids multi-GB CUDA downloads)...")
@@ -114,15 +144,15 @@ def install_environment(home: Path, notify, *, full_stage: bool = False) -> None
                    "--index-url", "https://download.pytorch.org/whl/cpu", "torch>=2.2,<3"]
                   if sys.platform in ("win32", "linux") else
                   [str(py), "-m", "pip", "install", "torch>=2.2,<3"])
-    subprocess.run(torch_args, check=True, timeout=1800, creationflags=flags)
+    _setup_command(torch_args, home=home, timeout=1800, cancel=cancel)
     notify("Installing the remaining image, depth and RAM monitoring libraries...")
-    subprocess.run([str(py), "-m", "pip", "install", "--disable-pip-version-check",
-                    "--prefer-binary", *PACKAGES], check=True, timeout=1800, creationflags=flags)
+    _setup_command([str(py), "-m", "pip", "install", "--disable-pip-version-check",
+                    "--prefer-binary", *PACKAGES], home=home, timeout=1800, cancel=cancel)
     if full_stage:
         notify("Installing optional performer, audio, OpenGL and control tools...")
-        subprocess.run([str(py), "-m", "pip", "install", "--disable-pip-version-check",
+        _setup_command([str(py), "-m", "pip", "install", "--disable-pip-version-check",
                         "--prefer-binary", *STAGE_PACKAGES],
-                       check=True, timeout=1800, creationflags=flags)
+                       home=home, timeout=1800, cancel=cancel)
     notify("Downloading official Depth Anything V2 Small checkpoint...")
     script = (
         "from huggingface_hub import snapshot_download\n"
@@ -131,7 +161,7 @@ def install_environment(home: Path, notify, *, full_stage: bool = False) -> None
         ", local_dir=" + repr(str(home / "depth-v2-small")) +
         ", allow_patterns=" + repr(list(MODEL_FILES)) + ")\n"
     )
-    subprocess.run([str(py), "-c", script], check=True, timeout=900, creationflags=flags)
+    _setup_command([str(py), "-c", script], home=home, timeout=900, cancel=cancel)
     if not valid_model_dir(home / "depth-v2-small"):
         raise RuntimeError("Model download incomplete. Retry setup.")
     notify("Ready. Model stored locally; no bedroom frames are uploaded.")
@@ -209,6 +239,7 @@ class ReactiveRoomApp:
         self.budget = memory_budget_bytes(physical_memory_bytes())
         self.events: queue.Queue[tuple[str, str]] = queue.Queue()
         self.installing = False
+        self._cancel_install = threading.Event()
         self.child: subprocess.Popen | None = None
         self._job_handle = None
         self.log_path = self.home / 'reactive-room-worker.log'
@@ -317,15 +348,16 @@ class ReactiveRoomApp:
             self.source.set("image")
 
     def open_log(self):
-        if not self.log_path.is_file():
-            messagebox.showinfo("Diagnostics", "No worker log has been created.")
+        chosen = self.home / "installer.log" if self.installing or not self.log_path.is_file() else self.log_path
+        if not chosen.is_file():
+            messagebox.showinfo("Diagnostics", "No installer or preview log has been created.")
             return
         if sys.platform == "win32":
-            os.startfile(str(self.log_path))
+            os.startfile(str(chosen))
         elif sys.platform == "darwin":
-            subprocess.Popen(["open", str(self.log_path)])
+            subprocess.Popen(["open", str(chosen)])
         else:
-            subprocess.Popen(["xdg-open", str(self.log_path)])
+            subprocess.Popen(["xdg-open", str(chosen)])
 
     def open_model_dir(self):
         self.home.mkdir(parents=True, exist_ok=True)
@@ -346,12 +378,13 @@ class ReactiveRoomApp:
             messagebox.showerror("Insufficient RAM", "At least 3 GiB physical RAM required for this profile.")
             return
         self.installing = True
+        self._cancel_install.clear()
         self.install_btn.configure(state="disabled")
         full_stage = self.full_stage.get()
         def run():
             try:
                 install_environment(self.home, lambda s: self.events.put(("status", s)),
-                                    full_stage=full_stage)
+                                    full_stage=full_stage, cancel=self._cancel_install)
                 self.events.put(("complete", "Dependencies and model installed successfully."))
             except Exception as exc:
                 self.events.put(("error", f"Installation failed: {exc}"))
@@ -461,6 +494,7 @@ class ReactiveRoomApp:
         self.root.after(120, self._poll)
 
     def close(self):
+        self._cancel_install.set()
         self.closed = True
         self.stop()
         self.root.destroy()
