@@ -384,7 +384,10 @@ class ReactiveRoomApp:
             options = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {"start_new_session": True}
             self.child = subprocess.Popen(args, env=env, stdout=subprocess.DEVNULL,
                                           stderr=subprocess.DEVNULL, **options)
-            self._job_handle = windows_job_memory_cap(self.child.pid, self.budget)
+            try:
+                self._job_handle = windows_job_memory_cap(self.child.pid, self.budget)
+            except (OSError, ValueError):
+                self._job_handle = None  # watchdog still active
             protection = ("Windows job hard limit" if self._job_handle is not None
                           else "RSS watchdog")
             self.status.set(f"Running {self.mode.get()} — preview only; {protection}: {self.budget_text}")
@@ -406,7 +409,9 @@ class ReactiveRoomApp:
                 except ProcessLookupError:
                     pass
         if self._job_handle is not None:
-            ctypes.windll.kernel32.CloseHandle(self._job_handle)
+            close_handle = ctypes.windll.kernel32.CloseHandle
+            close_handle.argtypes = (ctypes.c_void_p,)
+            close_handle(self._job_handle)
             self._job_handle = None
         self.status.set("Preview stopped. Camera released.")
 
