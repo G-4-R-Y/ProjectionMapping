@@ -125,6 +125,70 @@ def install_environment(home: Path, notify) -> None:
     notify("Ready. Model stored locally; no bedroom frames are uploaded.")
 
 
+def windows_job_memory_cap(pid: int, limit: int):
+    """Best-effort Windows kernel-enforced job memory cap; returns owned handle.
+
+    Failure falls back to the in-worker 100ms RSS watchdog. Windows Job Objects
+    include descendant processes and kill them when the owning GUI closes.
+    """
+    if sys.platform != "win32":
+        return None
+    from ctypes import wintypes
+    SIZE_T = ctypes.c_size_t
+    DWORD = wintypes.DWORD
+    ULONGLONG = ctypes.c_ulonglong
+
+    class BASIC(ctypes.Structure):
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_longlong),
+                    ("PerJobUserTimeLimit", ctypes.c_longlong),
+                    ("LimitFlags", DWORD),
+                    ("MinimumWorkingSetSize", SIZE_T),
+                    ("MaximumWorkingSetSize", SIZE_T),
+                    ("ActiveProcessLimit", DWORD),
+                    ("Affinity", SIZE_T),
+                    ("PriorityClass", DWORD),
+                    ("SchedulingClass", DWORD)]
+    class IO(ctypes.Structure):
+        _fields_ = [(name, ULONGLONG) for name in
+                    ("ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
+                     "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
+    class EXTENDED(ctypes.Structure):
+        _fields_ = [("BasicLimitInformation", BASIC), ("IoInfo", IO),
+                    ("ProcessMemoryLimit", SIZE_T), ("JobMemoryLimit", SIZE_T),
+                    ("PeakProcessMemoryUsed", SIZE_T), ("PeakJobMemoryUsed", SIZE_T)]
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateJobObjectW.restype = ctypes.c_void_p
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    kernel.SetInformationJobObject.argtypes = (
+        ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, DWORD)
+    kernel.AssignProcessToJobObject.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
+    kernel.CloseHandle.argtypes = (ctypes.c_void_p,)
+    handle = kernel.CreateJobObjectW(None, None)
+    if not handle:
+        return None
+    info = EXTENDED()
+    # JOB_OBJECT_LIMIT_JOB_MEMORY | JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    info.BasicLimitInformation.LimitFlags = 0x200 | 0x2000
+    info.JobMemoryLimit = limit
+    process = None
+    ok = False
+    try:
+        if not kernel.SetInformationJobObject(handle, 9, ctypes.byref(info), ctypes.sizeof(info)):
+            return None
+        # PROCESS_SET_QUOTA | PROCESS_TERMINATE | PROCESS_QUERY_INFORMATION
+        process = kernel.OpenProcess(0x0100 | 0x0001 | 0x0400, False, pid)
+        if not process:
+            return None
+        ok = bool(kernel.AssignProcessToJobObject(handle, process))
+        return handle if ok else None
+    finally:
+        if process:
+            kernel.CloseHandle(process)
+        if not ok:
+            kernel.CloseHandle(handle)
+
+
 class ReactiveRoomApp:
     """Native control deck. Preview runs in a separate GUI child, not a terminal."""
 
@@ -134,6 +198,7 @@ class ReactiveRoomApp:
         self.events: queue.Queue[tuple[str, str]] = queue.Queue()
         self.installing = False
         self.child: subprocess.Popen | None = None
+        self._job_handle = None
         self.closed = False
         self.root = tk.Tk()
         self.root.title("PROJECTION / REACTIVE ROOM")
@@ -298,7 +363,10 @@ class ReactiveRoomApp:
             options = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {"start_new_session": True}
             self.child = subprocess.Popen(args, env=env, stdout=subprocess.DEVNULL,
                                           stderr=subprocess.DEVNULL, **options)
-            self.status.set(f"Running {self.mode.get()} — preview only; RAM budget {self.budget_text}")
+            self._job_handle = windows_job_memory_cap(self.child.pid, self.budget)
+            protection = ("Windows job hard limit" if self._job_handle is not None
+                          else "RSS watchdog")
+            self.status.set(f"Running {self.mode.get()} — preview only; {protection}: {self.budget_text}")
         except OSError as exc:
             messagebox.showerror("Launch failed", str(exc))
 
@@ -316,6 +384,9 @@ class ReactiveRoomApp:
                     os.killpg(process.pid, signal.SIGTERM)
                 except ProcessLookupError:
                     pass
+        if self._job_handle is not None:
+            ctypes.windll.kernel32.CloseHandle(self._job_handle)
+            self._job_handle = None
         self.status.set("Preview stopped. Camera released.")
 
     def _poll(self):
@@ -340,6 +411,9 @@ class ReactiveRoomApp:
         if self.child and self.child.poll() is not None:
             code = self.child.returncode
             self.child = None
+            if self._job_handle is not None:
+                ctypes.windll.kernel32.CloseHandle(self._job_handle)
+                self._job_handle = None
             self.status.set("Preview exited" if code == 0 else f"Preview stopped (exit code {code}; 72 = RAM limit).")
         self.root.after(120, self._poll)
 
