@@ -330,7 +330,7 @@ class ReactiveRoomApp:
         self._label(pad, "Installs Python 3.12 via WinGet when needed, then libraries and Apache-2.0 depth weights.").pack(fill="x")
         self._label(pad, f"RAM ceiling: {self.budget_text}  •  Reserve 2 GiB  •  Maximum 8 GiB",
                     color="#63e7e8", bold=True).pack(fill="x", pady=(5, 0))
-        self._label(pad, "The worker is monitored and terminated at the limit; this is not an OS hard quota.",
+        self._label(pad, "Windows enforces a job cap when supported; other systems use an RSS watchdog.",
                     color="#93a8b8").pack(fill="x")
         tk.Checkbutton(
             pad, variable=self.full_stage,
@@ -380,7 +380,6 @@ class ReactiveRoomApp:
         self._label(pad, "NOT calibrated projector output. Relative depth is not physical 3D geometry.",
                     color="#e9b0e3", bold=True).pack(fill="x", pady=(6, 0))
         self._label(pad, "STATUS", 9, "#7f97ac", True).pack(fill="x", pady=(14, 0))
-        self._label(pad, "", 10).pack_forget()
         self.status_label = self._label(pad, "", 10, "#67ebdb")
         self.status_label.configure(textvariable=self.status, wraplength=660)
         self.status_label.pack(fill="x")
@@ -531,7 +530,9 @@ class ReactiveRoomApp:
             code = self.child.returncode
             self.child = None
             if self._job_handle is not None:
-                ctypes.windll.kernel32.CloseHandle(self._job_handle)
+                close_handle = ctypes.windll.kernel32.CloseHandle
+                close_handle.argtypes = (ctypes.c_void_p,)
+                close_handle(self._job_handle)
                 self._job_handle = None
             self.status.set("Preview exited" if code == 0 else
                             f"Preview stopped (exit {code}; 72 = RAM limit). Open diagnostics for details.")
