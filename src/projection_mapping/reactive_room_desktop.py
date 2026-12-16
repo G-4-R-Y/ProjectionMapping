@@ -211,6 +211,7 @@ class ReactiveRoomApp:
         self.installing = False
         self.child: subprocess.Popen | None = None
         self._job_handle = None
+        self.log_path = self.home / 'reactive-room-worker.log'
         self.closed = False
         self.root = tk.Tk()
         self.root.title("PROJECTION / REACTIVE ROOM")
@@ -298,6 +299,7 @@ class ReactiveRoomApp:
         actions.pack(fill="x", pady=(15, 4))
         self.start_btn = self._button(actions, "START VISUAL PREVIEW", self.start, True)
         self._button(actions, "STOP / RELEASE CAMERA", self.stop)
+        self._button(actions, "OPEN DIAGNOSTICS", self.open_log)
         self._label(pad, "Live preview opens in its own graphics window. Keys 1/2/3 switch modes, ESC exits.",
                     color="#92a5b8").pack(fill="x")
         self._label(pad, "NOT calibrated projector output. Relative depth is not physical 3D geometry.",
@@ -313,6 +315,17 @@ class ReactiveRoomApp:
         if path:
             self.image.set(path)
             self.source.set("image")
+
+    def open_log(self):
+        if not self.log_path.is_file():
+            messagebox.showinfo("Diagnostics", "No worker log has been created.")
+            return
+        if sys.platform == "win32":
+            os.startfile(str(self.log_path))
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", str(self.log_path)])
+        else:
+            subprocess.Popen(["xdg-open", str(self.log_path)])
 
     def open_model_dir(self):
         self.home.mkdir(parents=True, exist_ok=True)
@@ -382,8 +395,10 @@ class ReactiveRoomApp:
                    CUDA_VISIBLE_DEVICES="")  # CPU first; avoid silent VRAM overcommit.
         try:
             options = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {"start_new_session": True}
-            self.child = subprocess.Popen(args, env=env, stdout=subprocess.DEVNULL,
-                                          stderr=subprocess.DEVNULL, **options)
+            self.home.mkdir(parents=True, exist_ok=True)
+            with self.log_path.open("wb") as log:
+                self.child = subprocess.Popen(args, env=env, stdout=log,
+                                              stderr=subprocess.STDOUT, **options)
             try:
                 self._job_handle = windows_job_memory_cap(self.child.pid, self.budget)
             except (OSError, ValueError):
@@ -402,7 +417,8 @@ class ReactiveRoomApp:
         if process.poll() is None:
             if os.name == "nt":
                 subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5,
+                               creationflags=subprocess.CREATE_NO_WINDOW)
             else:
                 try:
                     os.killpg(process.pid, signal.SIGTERM)
@@ -440,7 +456,8 @@ class ReactiveRoomApp:
             if self._job_handle is not None:
                 ctypes.windll.kernel32.CloseHandle(self._job_handle)
                 self._job_handle = None
-            self.status.set("Preview exited" if code == 0 else f"Preview stopped (exit code {code}; 72 = RAM limit).")
+            self.status.set("Preview exited" if code == 0 else
+                            f"Preview stopped (exit {code}; 72 = RAM limit). Open diagnostics for details.")
         self.root.after(120, self._poll)
 
     def close(self):
