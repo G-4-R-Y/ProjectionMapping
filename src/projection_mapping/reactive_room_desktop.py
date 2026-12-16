@@ -281,6 +281,7 @@ class ReactiveRoomApp:
     def __init__(self) -> None:
         self.home = runtime_home()
         self.budget = memory_budget_bytes(physical_memory_bytes())
+        self.worker_budget = max(0, self.budget - 256 * 1024**2)  # GUI/OS accounting headroom
         self.events: queue.Queue[tuple[str, str]] = queue.Queue()
         self.installing = False
         self._cancel_install = threading.Event()
@@ -300,7 +301,7 @@ class ReactiveRoomApp:
         self.image = tk.StringVar()
         self.camera = tk.StringVar(value="0")
         self.status = tk.StringVar(value="Ready for local setup")
-        self.budget_text = f"{self.budget / GIB:.2f} GiB" if self.budget else "unavailable"
+        self.budget_text = f"{self.budget / GIB:.2f} GiB total / {self.worker_budget / GIB:.2f} GiB worker" if self.budget else "unavailable"
         self._build()
         self.root.after(100, self._poll)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
@@ -417,7 +418,7 @@ class ReactiveRoomApp:
         if self.installing or self.child:
             messagebox.showwarning("Busy", "Stop the preview or existing installation first.")
             return
-        if not self.budget or self.budget < GIB:
+        if self.worker_budget < GIB:
             messagebox.showerror("Insufficient RAM", "At least 3 GiB physical RAM required for this profile.")
             return
         self.installing = True
@@ -436,7 +437,7 @@ class ReactiveRoomApp:
     def start(self):
         if self.installing or self.child:
             return
-        if self.budget < GIB:
+        if self.worker_budget < GIB:
             messagebox.showerror("RAM budget", "Insufficient RAM after reserving 2 GiB.")
             return
         mode = self.source.get()
@@ -448,7 +449,7 @@ class ReactiveRoomApp:
             messagebox.showinfo("Setup needed", "Click INSTALL / REPAIR DEPENDENCIES first.")
             return
         args = [str(py), "-m", "projection_mapping.reactive_room_worker",
-                "--mode", self.mode.get(), "--ram-limit-bytes", str(self.budget)]
+                "--mode", self.mode.get(), "--ram-limit-bytes", str(self.worker_budget)]
         if mode == "synthetic":
             args += ["--synthetic"]
         elif mode == "image":
@@ -476,7 +477,7 @@ class ReactiveRoomApp:
                 self.child = subprocess.Popen(args, env=env, stdout=log,
                                               stderr=subprocess.STDOUT, **options)
             try:
-                self._job_handle = windows_job_memory_cap(self.child.pid, self.budget)
+                self._job_handle = windows_job_memory_cap(self.child.pid, self.worker_budget)
             except (OSError, ValueError):
                 self._job_handle = None  # watchdog still active
             protection = ("Windows job hard limit" if self._job_handle is not None
