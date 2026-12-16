@@ -123,13 +123,13 @@ python -m pip install -e .
 projection-room
 ```
 
-On Windows, a windowed `.exe` can be built locally (without GitHub Actions):
+On Windows, **double-click `ReactiveRoom.pyw`** for a GUI without a console, or build a windowed `.exe` locally (without GitHub Actions):
 `python scripts/build_reactive_room_windows.py`. The resulting directory is
 `dist/ReactiveRoom`. **It has not been built or tested on Windows here.**
 The packaged wizard can optionally install Python 3.12 using official WinGet
 when the user explicitly clicks INSTALL. That path is not hardware-tested.
 
-RAM policy: at most 8 GiB or installed RAM minus 2 GiB, whichever is less.
+RAM policy: at most 8 GiB or installed RAM minus 2 GiB, whichever is less; the worker receives another 256 MiB less for GUI bookkeeping.
 Windows attempts a kernel Job Object cap; other platforms use a watchdog,
 which may overshoot transiently. CPU inference is the safe default.
 This is **not yet** a calibrated bedroom/projector runtime.
