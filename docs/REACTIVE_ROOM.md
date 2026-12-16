@@ -54,7 +54,7 @@ on your room. Do not claim metric occlusion, accurate room surfaces, stable pers
 tracking, HDR color, or the absence of real-world light leakage until measured.
 
 ## Remaining next-stage delivery gates
-- Bundle an interpreter and ship a signed self-contained Windows installer.
+- Test the WinGet Python bootstrap, and later ship a signed self-contained Windows installer.
 - Integrate shared \`MusicalSignals\` and \`TrackingState\` with the GPU renderer.
 - Add persistent wall/floor/furniture masks and camera-projector calibration QA.
 - Port CPU materials to a persistent, hardware-measured GPU renderer and add
