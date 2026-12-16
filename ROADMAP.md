@@ -39,7 +39,8 @@ Track: [Spatial Memories](docs/feature_tracks/spatial_memories.md) and
 - 🟡 Memory policy `min(8 GiB, physical RAM - 2 GiB)`, Windows Job Object
   enforcement when supported + process-tree watchdog fallback on other systems.
 - 🟡 Manual local Windows one-dir PyInstaller build script. No release binary,
-  signed setup executable, or self-contained Python runtime yet.
+  signed setup executable, or bundled self-contained Python runtime yet; an
+  optional explicit WinGet Python 3.12 bootstrap is implemented but untested.
 - ⬜ Actual GPU-resident compositor, live MusicalSignals/RTMPose coupling,
   calibrated room masks and display output, tested camera/projector hardware.
 - **No GitHub Actions, no public server, no cloud bedroom data upload.**
