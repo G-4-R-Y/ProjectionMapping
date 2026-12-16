@@ -51,3 +51,39 @@ def test_worker_budget_and_camera_release_contract():
     assert "creationflags=flags" in launcher
     assert "JOB_OBJECT_LIMIT_JOB_MEMORY" in launcher
     assert "CUDA_VISIBLE_DEVICES" in launcher
+
+
+
+def test_isolated_setup_profile_is_explicit_and_no_shell(monkeypatch, tmp_path):
+    import projection_mapping.reactive_room_desktop as wizard
+
+    python = wizard.venv_python(tmp_path)
+    python.parent.mkdir(parents=True)
+    python.write_bytes(b"test interpreter stub")
+    calls = []
+    monkeypatch.setattr(wizard, "_setup_command", lambda argv, **kw: calls.append((argv, kw)))
+    monkeypatch.setattr(wizard, "valid_model_dir", lambda path: True)
+    notices = []
+    wizard.install_environment(tmp_path, notices.append, full_stage=True)
+    assert len(calls) == 4
+    assert all(isinstance(argv, list) for argv, _ in calls)
+    assert all(kw["home"] == tmp_path for _, kw in calls)
+    assert any("download.pytorch.org/whl/cpu" in " ".join(a) for a, _ in calls) or sys.platform == "darwin"
+    assert any("rtmlib" in " ".join(a) for a, _ in calls)
+    model_argv = calls[-1][0]
+    assert model_argv[1] == "-c"
+    assert wizard.MODEL_REVISION in model_argv[-1]
+    assert "allow_patterns" in model_argv[-1]
+    assert any("Downloading" in notice for notice in notices)
+
+
+def test_setup_process_rejects_cancelled_operation(tmp_path):
+    import threading
+    import pytest
+    from projection_mapping.reactive_room_desktop import _setup_command
+    cancelled = threading.Event()
+    cancelled.set()
+    with pytest.raises(RuntimeError, match="cancelled"):
+        _setup_command([sys.executable, "-c", "import time; time.sleep(30)"],
+                       home=tmp_path, timeout=5, cancel=cancelled)
+    assert (tmp_path / "installer.log").exists()
