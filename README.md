@@ -126,8 +126,8 @@ projection-room
 On Windows, a windowed `.exe` can be built locally (without GitHub Actions):
 `python scripts/build_reactive_room_windows.py`. The resulting directory is
 `dist/ReactiveRoom`. **It has not been built or tested on Windows here.**
-The packaged setup currently requires system CPython 3.12 to build a separate
-environment for the ML runtime. It does not silently install Python itself.
+The packaged wizard can optionally install Python 3.12 using official WinGet
+when the user explicitly clicks INSTALL. That path is not hardware-tested.
 
 RAM policy: at most 8 GiB or installed RAM minus 2 GiB, whichever is less.
 Windows attempts a kernel Job Object cap; other platforms use a watchdog,
