@@ -32,6 +32,12 @@ no public hosting, downloadable exe, or real hardware validation is claimed.
 Track: [Spatial Memories](docs/feature_tracks/spatial_memories.md) and
 [Studio guide](docs/SPATIAL_STUDIO.md).
 
+## Reactive Room research slice — 2026-12-16
+
+**Prototype committed to a research branch (not hardware validated):** `depth_room.py` introduces model-agnostic relative-depth normalization, temporal filtering and three CPU look-development materials (Liquid Worlds, Spatial Memories and Human Reactor). A safe synthetic preview is available from `projection-ui`; opt-in webcam/photo inference can use an explicitly installed Apache-2.0 Depth Anything V2 Small model through a local-only adapter. This does **not** constitute metric depth, calibrated bedroom transformation, stable performer tracking, shader-performance validation or a new default projector runtime.
+
+Next gate: measured camera/projector registration + real wall/furniture masks, GPU-native compositing, MusicalSignals and RTMPose integration, and a 60-second physical hardware/art pass. No GitHub Actions were restored. See [Reactive Room](docs/REACTIVE_ROOM.md) and [Room Skin track](docs/feature_tracks/room_skin.md).
+
 ## North star
 
 Build a home-scale spatial hallucination / mixed-reality performance instrument where projector, camera, audio, performers, generated 2D/3D assets and realtime graphics form one low-latency system. Deterministic tracking/geometry/particles/shaders own continuity and spatial registration; neural models provide lower-rate semantic/material/style transformations where they actually add value.
