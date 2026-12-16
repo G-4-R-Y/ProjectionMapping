@@ -124,3 +124,28 @@ def depth_anything_v2_small(image_rgb: np.ndarray, *, local_model_path: str) -> 
     )["predicted_depth"]
     raw = np.asarray(pred.squeeze().cpu(), dtype=np.float32)
     return normalize_relative_depth(raw, near_is_high=True)
+
+
+def warp_material_to_projector(camera_rgb: np.ndarray, camera_to_projector: np.ndarray,
+                               projector_shape: tuple[int, int],
+                               valid_camera_mask: np.ndarray) -> np.ndarray:
+    """Planar camera->projector warp, explicitly requiring a measured H + validity mask.
+
+    Invalid regions remain black. Not a depth-aware 3D or physical calibration algorithm.
+    """
+    import cv2
+    image = np.asarray(camera_rgb)
+    mask = np.asarray(valid_camera_mask)
+    matrix = np.asarray(camera_to_projector, dtype=np.float64)
+    h, w = map(int, projector_shape)
+    if (image.ndim != 3 or image.shape[2] != 3 or mask.shape != image.shape[:2]
+            or matrix.shape != (3, 3) or not np.isfinite(matrix).all()
+            or abs(float(np.linalg.det(matrix))) < 1e-12 or h < 1 or w < 1):
+        raise ValueError("invalid image, mask, homography or projector dimensions")
+    out = cv2.warpPerspective(image, matrix, (w, h), flags=cv2.INTER_LINEAR,
+                               borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0))
+    valid = cv2.warpPerspective((mask > .5).astype(np.uint8), matrix, (w, h),
+                                flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT,
+                                borderValue=0)
+    out[valid == 0] = 0
+    return out
