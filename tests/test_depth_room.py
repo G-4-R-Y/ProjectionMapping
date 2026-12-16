@@ -53,3 +53,16 @@ def test_black_floor_and_reject_invalid_inputs():
         compose_depth_world(rgb, flat, mode="invalid")
     with pytest.raises(ValueError):
         compose_depth_world(rgb, flat, time_s=float("nan"))
+
+
+def test_warp_requires_valid_measured_mask_and_blacks_outside():
+    from projection_mapping.depth_room import warp_material_to_projector
+    pytest.importorskip("cv2")
+    rgb = np.full((5, 5, 3), 200, np.uint8)
+    valid = np.zeros((5, 5), np.float32)
+    valid[1:4, 1:4] = 1
+    warped = warp_material_to_projector(rgb, np.eye(3), (5, 5), valid)
+    assert warped[0, 0].tolist() == [0, 0, 0]
+    assert warped[2, 2].tolist() == [200, 200, 200]
+    with pytest.raises(ValueError):
+        warp_material_to_projector(rgb, np.zeros((3, 3)), (5, 5), valid)
