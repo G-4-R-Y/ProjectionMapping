@@ -47,6 +47,7 @@ projection-map = "projection_mapping.cli:main"
 projection-ui = "projection_mapping.tui:main"
 projection-studio = "projection_mapping.studio_server:main"
 projection-studio-desktop = "projection_mapping.studio_desktop:main"
+projection-room = "projection_mapping.reactive_room_desktop:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
