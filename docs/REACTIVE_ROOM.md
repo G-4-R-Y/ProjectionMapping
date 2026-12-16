@@ -39,6 +39,17 @@ No camera recording, upload or public server is created by this experiment. Came
 6. **Safety:** default to clean blackout on stale frames / lost camera / calibration failures; separate debug preview from projector target; no cloud upload of private bedroom images.
 7. **Promotion:** validate a 60-second capture at RTX 4050 (6 GiB) and RTX 4080 with frame p95, VRAM, spatial drift, brightness and black-floor measurements before claiming physical transformation.
 
+
+## Planar projector-space warp helper
+
+`warp_material_to_projector(camera_rgb, camera_to_projector, projector_shape, valid_camera_mask)`
+accepts an explicitly measured 3x3 **camera-to-projector** homography, and a matching
+camera-space confidence/validity mask. Pixels without correspondence are always black,
+and singular/nonfinite transforms are rejected. It can be used after a measured
+planar calibration; it is **not invoked by the default preview** and does not solve
+nonplanar occlusion, metric depth, shadow compensation or multi-projector blending.
+The valid mask/transform cannot be synthesized from a monocular relative-depth map.
+
 ## Deferred
 - Licensed fluid kernel/ChromaGlass reuse until license compatibility verified.
 - WorldWithin neural 3D world model: public weights, license and consumer VRAM not confirmed.
