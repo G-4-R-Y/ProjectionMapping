@@ -256,8 +256,8 @@ Runtime limit formula is min(8 GiB, physical RAM minus 2 GiB). Windows
 attempts a Job Object hard memory cap, with a watchdog fallback; other
 platforms use best-effort RSS monitoring, not strict OS memory accounting.
 GUI preview and user-facing model install are implemented in source but
-not verified end-to-end on Windows or the physical projector. Windows .exe
-build needs an installed CPython 3.12 interpreter and is not a signed installer.
+not verified end-to-end on Windows or the physical projector. Windows .exe build can bootstrap Python 3.12 through WinGet when clicked;
+it remains unvalidated and is not a signed installer.
 No Actions. Full specification: docs/REACTIVE_ROOM.md.
 
 ## 2026-12-16 Reactive Room handoff
