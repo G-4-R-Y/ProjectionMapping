@@ -121,6 +121,32 @@ def _setup_command(argv, *, home: Path, timeout: int, cancel: threading.Event | 
             raise RuntimeError(f"Setup command exited {child.returncode}; see installer.log")
 
 
+def _windows_python_312():
+    """Find a verified Python 3.12 interpreter, even before PATH refresh."""
+    if sys.platform != "win32":
+        return None
+    appdata = Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
+    candidates = [
+        [shutil.which("py"), "-3.12"],
+        [str(appdata / "Programs" / "Python" / "Python312" / "python.exe")],
+    ]
+    flags = subprocess.CREATE_NO_WINDOW
+    for argv in candidates:
+        if not argv[0] or not Path(argv[0]).is_file():
+            continue
+        try:
+            done = subprocess.run(
+                [*argv, "-c", "import sys;sys.exit(sys.version_info[:2]!=(3,12))"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=5, creationflags=flags,
+            )
+            if done.returncode == 0:
+                return argv
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return None
+
+
 def install_environment(home: Path, notify, *, full_stage: bool = False,
                         cancel: threading.Event | None = None) -> None:
     import venv
@@ -131,10 +157,28 @@ def install_environment(home: Path, notify, *, full_stage: bool = False,
         notify("Creating isolated Python environment...")
         # Packaged executable needs a separately installed compatible CPython.
         if getattr(sys, "frozen", False):
-            launcher = shutil.which("py") if os.name == "nt" else shutil.which("python3.12")
-            if not launcher:
-                raise RuntimeError("Python 3.12 is required for first-time setup. Install it from python.org.")
-            argv = [launcher, "-3.12", "-m", "venv", str(home / "environment")] if os.name == "nt" else [launcher, "-m", "venv", str(home / "environment")]
+            if os.name == "nt":
+                interpreter = _windows_python_312()
+                if interpreter is None:
+                    winget = shutil.which("winget")
+                    if not winget:
+                        raise RuntimeError("Python 3.12 missing and WinGet unavailable. Install Python 3.12 from python.org.")
+                    notify("Installing official Python 3.12 via Windows Package Manager...")
+                    _setup_command(
+                        [winget, "install", "--id", "Python.Python.3.12", "--exact",
+                         "--source", "winget", "--scope", "user", "--silent",
+                         "--accept-package-agreements", "--accept-source-agreements"],
+                        home=home, timeout=1500, cancel=cancel,
+                    )
+                    interpreter = _windows_python_312()
+                if interpreter is None:
+                    raise RuntimeError("Python installed but its 3.12 launcher is not visible yet; reopen the wizard or see installer.log.")
+                argv = [*interpreter, "-m", "venv", str(home / "environment")]
+            else:
+                launcher = shutil.which("python3.12")
+                if not launcher:
+                    raise RuntimeError("Install Python 3.12 for the packaged runtime.")
+                argv = [launcher, "-m", "venv", str(home / "environment")]
             _setup_command(argv, home=home, timeout=180, cancel=cancel)
         else:
             venv.EnvBuilder(with_pip=True).create(str(home / "environment"))
@@ -283,7 +327,7 @@ class ReactiveRoomApp:
         sep = tk.Frame(pad, bg="#263a4c", height=1)
         sep.pack(fill="x", pady=8)
         self._label(pad, "01  INSTALLATION", 11, "#eeb7ff", True).pack(fill="x")
-        self._label(pad, "Downloads isolated libraries and Apache-2.0 Depth Anything V2 Small from official sources.").pack(fill="x")
+        self._label(pad, "Installs Python 3.12 via WinGet when needed, then libraries and Apache-2.0 depth weights.").pack(fill="x")
         self._label(pad, f"RAM ceiling: {self.budget_text}  •  Reserve 2 GiB  •  Maximum 8 GiB",
                     color="#63e7e8", bold=True).pack(fill="x", pady=(5, 0))
         self._label(pad, "The worker is monitored and terminated at the limit; this is not an OS hard quota.",
