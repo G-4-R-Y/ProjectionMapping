@@ -245,6 +245,10 @@ Next priority: polish actual footage before public promotion; connect existing
 tracking and musical state via secured local IPC. Do not re-enable Actions.
 See docs/SPATIAL_STUDIO.md and docs/feature_tracks/spatial_memories.md.
 
+## 2026-12-16 Reactive Room handoff
+
+Implemented experimental relative-depth material primitives: synthetic hallway generator, robust normalization/temporal filter, three CPU visual compositions, opt-in local Depth Anything V2 **Small** inference, and a local camera/photograph/synthetic preview. The safe TUI entry uses only synthetic input. It does **not** route to the projector, claim metric 3D or guarantee realtime FPS. The model is Apache-2.0 Small only; large V2 checkpoints are CC-BY-NC-4.0. The direction follows our own spatial ownership rule: physical room calibration + persistent IDs first; generative materials second. Next: real camera/projector intrinsics, dense mapping, confidence and masks, then GPU shader migration and music/pose integration. No Actions. See docs/REACTIVE_ROOM.md.
+
 ## 13. Immediate quality priorities
 
 1. Validate the vivid particle material overhaul on the RTX 4050/projector; tune bloom/black floor from actual footage.
