@@ -1,0 +1,36 @@
+# Prototype only: safe, deterministic synthetic depth with no model/network.
+# Real camera and image inference remain explicit CLI commands requiring a local model.
+[[feature]]
+id = "reactive_room_preview"
+name = "Reactive Room — Depth Worlds (synthetic preview)"
+category = "Core Experiences"
+description = "Experimental local depth-aware Liquid Worlds / Spatial Memories / Human Reactor visuals. Synthetic geometry only, no metric depth, no calibrated projector output. ESC closes preview."
+command = ["python", "experiments/37_depth_reactive_room.py", "--synthetic"]
+fullscreen = false
+requires_modules = ["cv2"]
+
+[[feature.param]]
+key = "mode"
+flag = "--mode"
+label = "World material"
+type = "choice"
+default = "liquid_worlds"
+choices = ["liquid_worlds", "spatial_memories", "human_reactor"]
+
+[[feature.param]]
+key = "width"
+flag = "--width"
+label = "Preview width"
+type = "int"
+default = 640
+min = 64
+max = 1920
+
+[[feature.param]]
+key = "height"
+flag = "--height"
+label = "Preview height"
+type = "int"
+default = 360
+min = 64
+max = 1080
