@@ -3,6 +3,10 @@
 ## North star
 A persistent scene graph where walls, ceiling, floor, furniture, plants, doors, people and tracked body parts have stable identities and independently controllable visual behaviors that obey geometry/occlusion.
 
+## 2026-12-16 relative-depth research
+
+Relative depth estimation can improve foreground/background ordering and visual material control. An opt-in V2 Small preview now exists, but it has **no persistent 3D room node IDs, metric geometry or calibrated occlusion**. Static room reference and manual surface masks remain the next requirement before moving to a semantic scene graph.
+
 ## Current state
 - Concept and effect-routing direction documented.
 - Building blocks exist separately: masks, optical flow, Room Skin, Human Reactor, Cyber Mage anchors, procedural scenes, calibration infrastructure.
