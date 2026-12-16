@@ -93,6 +93,26 @@ def valid_model_dir(path: Path) -> bool:
     return path.is_dir() and all((path / f).is_file() and (path / f).stat().st_size > 0 for f in MODEL_FILES)
 
 
+_SETUP_LOCK = threading.Lock()
+_ACTIVE_SETUP_CHILD: subprocess.Popen | None = None
+
+
+def _kill_setup_child(child: subprocess.Popen):
+    if child.poll() is not None:
+        return
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/PID", str(child.pid), "/F", "/T"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            timeout=8, creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+    else:
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
 def _setup_command(argv, *, home: Path, timeout: int, cancel: threading.Event | None):
     """Run install steps without a console; log errors and allow cancellation."""
     home.mkdir(parents=True, exist_ok=True)
@@ -100,25 +120,23 @@ def _setup_command(argv, *, home: Path, timeout: int, cancel: threading.Event | 
     opts = {"creationflags": flags} if os.name == "nt" else {"start_new_session": True}
     with (home / "installer.log").open("ab") as log:
         child = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT, **opts)
-        expires = time.monotonic() + timeout
-        while child.poll() is None:
-            if (cancel and cancel.is_set()) or time.monotonic() > expires:
-                if os.name == "nt":
-                    subprocess.run(
-                        ["taskkill", "/PID", str(child.pid), "/F", "/T"],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                        timeout=8, creationflags=flags,
-                    )
-                else:
-                    try:
-                        os.killpg(child.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                child.wait(timeout=8)
-                raise RuntimeError("Setup cancelled or timed out. See installer.log.")
-            time.sleep(.12)
-        if child.returncode:
-            raise RuntimeError(f"Setup command exited {child.returncode}; see installer.log")
+        global _ACTIVE_SETUP_CHILD
+        with _SETUP_LOCK:
+            _ACTIVE_SETUP_CHILD = child
+        try:
+            expires = time.monotonic() + timeout
+            while child.poll() is None:
+                if (cancel and cancel.is_set()) or time.monotonic() > expires:
+                    _kill_setup_child(child)
+                    child.wait(timeout=8)
+                    raise RuntimeError("Setup cancelled or timed out. See installer.log.")
+                time.sleep(.12)
+            if child.returncode:
+                raise RuntimeError(f"Setup command exited {child.returncode}; see installer.log")
+        finally:
+            with _SETUP_LOCK:
+                if _ACTIVE_SETUP_CHILD is child:
+                    _ACTIVE_SETUP_CHILD = None
 
 
 def _windows_python_312():
@@ -541,6 +559,13 @@ class ReactiveRoomApp:
 
     def close(self):
         self._cancel_install.set()
+        with _SETUP_LOCK:
+            installing_child = _ACTIVE_SETUP_CHILD
+        if installing_child is not None:
+            try:
+                _kill_setup_child(installing_child)
+            except (OSError, subprocess.SubprocessError):
+                pass
         self.closed = True
         self.stop()
         self.root.destroy()
