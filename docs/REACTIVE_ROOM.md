@@ -39,7 +39,10 @@ A later signed self-contained installer can remove the Python/WinGet dependency.
    No arbitrary remote model code or unsafe pickle checkpoints; `trust_remote_code=False`.
 6. Selects Synthetic Demo, Bedroom Photograph, or Live Camera in the GUI;
    chooses one of the three preview looks and starts/stops an isolated worker.
-   Personal bedroom frames remain on the device. The model worker uses
+   Personal bedroom frames remain on the device. Installation errors are logged
+   to the per-user `installer.log`; preview errors go to `reactive-room-worker.log`.
+   Closing the GUI cancels the current install command process tree.
+   The model worker uses
    `HF_HUB_OFFLINE=1` at runtime, with GPU deliberately hidden in this
    conservative first profile.
 
