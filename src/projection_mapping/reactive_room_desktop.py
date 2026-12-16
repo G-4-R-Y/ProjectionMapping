@@ -24,7 +24,7 @@ MODEL_REVISION = "b4769fd619394250528294b658587285526fab1c"
 MODEL_FILES = ("config.json", "preprocessor_config.json", "model.safetensors")
 PACKAGES = (
     "numpy>=1.26,<2", "opencv-python>=4.9,<4.12",
-    "torch>=2.2,<3", "transformers>=4.45,<5",
+    "transformers>=4.45,<5",
     "pillow>=10,<12", "safetensors>=0.4,<1",
     "huggingface-hub>=0.26,<2", "psutil>=5.9,<8",
 )
@@ -87,6 +87,7 @@ def valid_model_dir(path: Path) -> bool:
 
 def install_environment(home: Path, notify) -> None:
     import venv
+    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     home.mkdir(parents=True, exist_ok=True)
     py = venv_python(home)
     if not py.is_file():
@@ -97,12 +98,19 @@ def install_environment(home: Path, notify) -> None:
             if not launcher:
                 raise RuntimeError("Python 3.12 is required for first-time setup. Install it from python.org.")
             argv = [launcher, "-3.12", "-m", "venv", str(home / "environment")] if os.name == "nt" else [launcher, "-m", "venv", str(home / "environment")]
-            subprocess.run(argv, check=True, timeout=180)
+            subprocess.run(argv, check=True, timeout=180, creationflags=flags)
         else:
             venv.EnvBuilder(with_pip=True).create(str(home / "environment"))
-    notify("Installing Python dependencies from PyPI (CPU mode by default)...")
+    notify("Installing CPU-only PyTorch wheels (avoids multi-GB CUDA downloads)...")
+    # Explicit CPU channel for Windows/Linux. macOS wheels include CPU/Metal support.
+    torch_args = ([str(py), "-m", "pip", "install", "--disable-pip-version-check",
+                   "--index-url", "https://download.pytorch.org/whl/cpu", "torch>=2.2,<3"]
+                  if sys.platform in ("win32", "linux") else
+                  [str(py), "-m", "pip", "install", "torch>=2.2,<3"])
+    subprocess.run(torch_args, check=True, timeout=1800, creationflags=flags)
+    notify("Installing the remaining image, depth and RAM monitoring libraries...")
     subprocess.run([str(py), "-m", "pip", "install", "--disable-pip-version-check",
-                    "--prefer-binary", *PACKAGES], check=True, timeout=1800)
+                    "--prefer-binary", *PACKAGES], check=True, timeout=1800, creationflags=flags)
     notify("Downloading official Depth Anything V2 Small checkpoint...")
     script = (
         "from huggingface_hub import snapshot_download\n"
@@ -111,7 +119,7 @@ def install_environment(home: Path, notify) -> None:
         ", local_dir=" + repr(str(home / "depth-v2-small")) +
         ", allow_patterns=" + repr(list(MODEL_FILES)) + ")\n"
     )
-    subprocess.run([str(py), "-c", script], check=True, timeout=900)
+    subprocess.run([str(py), "-c", script], check=True, timeout=900, creationflags=flags)
     if not valid_model_dir(home / "depth-v2-small"):
         raise RuntimeError("Model download incomplete. Retry setup.")
     notify("Ready. Model stored locally; no bedroom frames are uploaded.")
