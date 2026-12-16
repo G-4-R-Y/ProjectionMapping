@@ -334,10 +334,11 @@ class ReactiveRoomApp:
             return
         self.installing = True
         self.install_btn.configure(state="disabled")
+        full_stage = self.full_stage.get()
         def run():
             try:
                 install_environment(self.home, lambda s: self.events.put(("status", s)),
-                                    full_stage=self.full_stage.get())
+                                    full_stage=full_stage)
                 self.events.put(("complete", "Dependencies and model installed successfully."))
             except Exception as exc:
                 self.events.put(("error", f"Installation failed: {exc}"))
