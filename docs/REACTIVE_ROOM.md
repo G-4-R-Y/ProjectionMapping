@@ -4,23 +4,27 @@
 
 ## Native graphical application + setup wizard (December 16)
 
-**Start the graphical app:** \`projection-room\` (after \`python -m pip install -e .\`)
-or \`python -m projection_mapping.reactive_room_desktop\`. This launches a native Tk
+**Start the graphical app:** On Windows, double-click `ReactiveRoom.pyw` from the repository (Python installed), or use `projection-room` (after `python -m pip install -e .`)
+or `python -m projection_mapping.reactive_room_desktop`. This launches a native Tk
 control window, not Textual or a terminal interface. The visual preview opens in a
 separate OpenCV window; a single-window GPU compositor is **not** implemented yet.
 
 **Windows installer build:** On a Windows machine with CPython 3.12, run
-\`python scripts/build_reactive_room_windows.py\`. The local/manual PyInstaller
-one-dir build produces \`dist/ReactiveRoom/ReactiveRoom.exe\`, a **windowed**
+`python scripts/build_reactive_room_windows.py`. The local/manual PyInstaller
+one-dir build produces `dist/ReactiveRoom/ReactiveRoom.exe`, a **windowed**
 application with no terminal. A Windows installer (MSI/Setup.exe), code signing,
 and hardware validation are still future steps; no .exe is currently attached
-to a GitHub release. The packaged wizard currently needs an installed CPython
-3.12 / \`py -3.12\` launcher for creating its separate inference environment.
-That prerequisite is not silently downloaded or executed; eliminating it
-requires bundling a relocatable Python interpreter and validating the installer.
+to a GitHub release. The packaged wizard detects Python 3.12 and can
+install official `Python.Python.3.12` through Windows Package Manager (WinGet)
+when the user clicks **INSTALL / REPAIR DEPENDENCIES**. WinGet is itself a
+prerequisite for that automatic bootstrap; the wizard explains the manual
+python.org fallback if unavailable. The process has not been validated on Windows.
+A later signed self-contained installer can remove the Python/WinGet dependency.
 
 **First-launch setup** (explicit action in the GUI):
-1. Calculates \`RAM_LIMIT = max(0, min(8 GiB, physical RAM - 2 GiB))\`. Refuses to
+1. Calculates `RAM_LIMIT = max(0, min(8 GiB, physical RAM - 2 GiB))`.
+   Assigns the worker a further 256 MiB less than the app-wide envelope to
+   leave room for GUI/supervisor bookkeeping. Refuses to
    start model preview if the budget is below 1 GiB or physical RAM is unknown.
 2. Creates a dedicated per-user virtualenv under the local application-data folder.
 3. Installs CPU-only PyTorch from the official PyTorch CPU wheel index on
@@ -29,14 +33,14 @@ requires bundling a relocatable Python interpreter and validating the installer.
 4. Optional full-stage checkbox additionally installs RTMLib/ONNX Runtime,
    ModernGL/glcontext, MIDI/OSC, SoundCard, trimesh and Textual. These packages
    alone do not implement realtime pose-to-shader routing.
-5. Downloads only \`config.json\`, \`preprocessor_config.json\`,
-   \`model.safetensors\` for Apache-2.0 Depth Anything V2 **Small**, pinned
-   to revision \`b4769fd619394250528294b658587285526fab1c\`.
-   No arbitrary remote model code or unsafe pickle checkpoints; \`trust_remote_code=False\`.
+5. Downloads only `config.json`, `preprocessor_config.json`,
+   `model.safetensors` for Apache-2.0 Depth Anything V2 **Small**, pinned
+   to revision `b4769fd619394250528294b658587285526fab1c`.
+   No arbitrary remote model code or unsafe pickle checkpoints; `trust_remote_code=False`.
 6. Selects Synthetic Demo, Bedroom Photograph, or Live Camera in the GUI;
    chooses one of the three preview looks and starts/stops an isolated worker.
    Personal bedroom frames remain on the device. The model worker uses
-   \`HF_HUB_OFFLINE=1\` at runtime, with GPU deliberately hidden in this
+   `HF_HUB_OFFLINE=1` at runtime, with GPU deliberately hidden in this
    conservative first profile.
 
 **Memory safety:** On Windows the GUI attempts to assign the worker and its
@@ -55,7 +59,7 @@ tracking, HDR color, or the absence of real-world light leakage until measured.
 
 ## Remaining next-stage delivery gates
 - Test the WinGet Python bootstrap, and later ship a signed self-contained Windows installer.
-- Integrate shared \`MusicalSignals\` and \`TrackingState\` with the GPU renderer.
+- Integrate shared `MusicalSignals` and `TrackingState` with the GPU renderer.
 - Add persistent wall/floor/furniture masks and camera-projector calibration QA.
 - Port CPU materials to a persistent, hardware-measured GPU renderer and add
   true calibrated fullscreen output after a deliberate projector preflight.
