@@ -3,6 +3,10 @@
 ## North star
 Change the apparent material/semantics of walls, furniture, plants, doors and ceilings while preserving their physical geometry and spatial identity over time.
 
+## 2026-12-16 depth-aware visual research
+
+A new **local preview baseline** (`depth_room.py`, `experiments/37_depth_reactive_room.py`) provides safe synthetic geometry and optionally local Depth Anything V2 Small relative depth for stills/webcam; three CPU proof-of-art material modes (Liquid Worlds, Spatial Memories, Human Reactor), temporal smoothing and black-floor handling. Local tests pass isolated synthetic fixtures; end-to-end model execution and real-camera/projector hardware are untested. It does NOT supply true metric geometry or physically calibrated depth occlusion. The camera-to-projector registration, surface IDs, segmentation and GPU material pass are next. Reference: [Reactive Room](../REACTIVE_ROOM.md).
+
 ## Current state
 - Optical-flow advection, temporal blending and physical-edge locking primitives.
 - Standalone Room Skin experiment with camera path and procedural fallback.

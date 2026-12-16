@@ -245,6 +245,25 @@ Next priority: polish actual footage before public promotion; connect existing
 tracking and musical state via secured local IPC. Do not re-enable Actions.
 See docs/SPATIAL_STUDIO.md and docs/feature_tracks/spatial_memories.md.
 
+## 2026-12-16 Native Reactive Room setup handoff
+
+Added `reactive_room_desktop.py` (Tk GUI and opt-in model installer),
+`reactive_room_worker.py` (isolated OpenCV local preview, CPU-only default,
+process memory monitoring), a one-dir Windows PyInstaller build script,
+`projection-room` entry point, and headless policy tests. The model is
+Depth Anything V2 Small on a pinned Hugging Face commit (safetensors only).
+Runtime limit formula is min(8 GiB, physical RAM minus 2 GiB). Windows
+attempts a Job Object hard memory cap, with a watchdog fallback; other
+platforms use best-effort RSS monitoring, not strict OS memory accounting.
+GUI preview and user-facing model install are implemented in source but
+not verified end-to-end on Windows or the physical projector. Windows .exe build can bootstrap Python 3.12 through WinGet when clicked;
+it remains unvalidated and is not a signed installer.
+No Actions. Full specification: docs/REACTIVE_ROOM.md.
+
+## 2026-12-16 Reactive Room handoff
+
+Implemented experimental relative-depth material primitives: synthetic hallway generator, robust normalization/temporal filter, three CPU visual compositions, opt-in local Depth Anything V2 **Small** inference, and a local camera/photograph/synthetic preview. The safe TUI entry uses only synthetic input. It does **not** route to the projector, claim metric 3D or guarantee realtime FPS. The model is Apache-2.0 Small only; large V2 checkpoints are CC-BY-NC-4.0. The direction follows our own spatial ownership rule: physical room calibration + persistent IDs first; generative materials second. Next: real camera/projector intrinsics, dense mapping, confidence and masks, then GPU shader migration and music/pose integration. No Actions. See docs/REACTIVE_ROOM.md.
+
 ## 13. Immediate quality priorities
 
 1. Validate the vivid particle material overhaul on the RTX 4050/projector; tune bloom/black floor from actual footage.

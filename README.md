@@ -111,6 +111,30 @@ projection-studio
 
 This starts a **local read-only server** and opens the browser. Files, clipboard images, audio and camera frames are processed only in the browser. Camera/microphone access requires permission. This WebGL gallery is **not yet calibrated projector output or semantic human tracking**, and there is no publicly deployed URL or validated Windows executable. To build a Windows launcher locally (no GitHub Actions), use `scripts/build_studio_windows.ps1`. See [Spatial Studio guide](docs/SPATIAL_STUDIO.md) for formats, controls, privacy, validation and language/packaging roadmap.
 
+## Reactive Room desktop (experimental)
+
+Reactive Room now has a **native graphical setup and control app**, separate
+from the Textual terminal console. It installs the optional runtime dependencies
+and the pinned Apache-2.0 Depth Anything V2 Small checkpoint on request, then
+opens a local room-material preview for a synthetic tunnel, image or camera.
+
+```bash
+python -m pip install -e .
+projection-room
+```
+
+On Windows, **double-click `ReactiveRoom.pyw`** for a GUI without a console, or build a windowed `.exe` locally (without GitHub Actions):
+`python scripts/build_reactive_room_windows.py`. The resulting directory is
+`dist/ReactiveRoom`. **It has not been built or tested on Windows here.**
+The packaged wizard can optionally install Python 3.12 using official WinGet
+when the user explicitly clicks INSTALL. That path is not hardware-tested.
+
+RAM policy: at most 8 GiB or installed RAM minus 2 GiB, whichever is less; the worker receives another 256 MiB less for GUI bookkeeping.
+Windows attempts a kernel Job Object cap; other platforms use a watchdog,
+which may overshoot transiently. CPU inference is the safe default.
+This is **not yet** a calibrated bedroom/projector runtime.
+See [Reactive Room guide](docs/REACTIVE_ROOM.md).
+
 ## Architecture
 
 ```text

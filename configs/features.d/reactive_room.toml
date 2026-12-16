@@ -1,0 +1,8 @@
+# Native Tk desktop console; all further setup happens graphically.
+[[feature]]
+id = "reactive_room_preview"
+name = "Reactive Room — Desktop Studio & Setup"
+category = "Core Experiences"
+description = "Opens a native desktop wizard for model download, dependency installation, RAM budget and visual experiences. Camera and model inference opt-in. No terminal needed when launched via the Windows .exe."
+command = ["python", "-m", "projection_mapping.reactive_room_desktop"]
+fullscreen = false

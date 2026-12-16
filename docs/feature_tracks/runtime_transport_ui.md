@@ -25,6 +25,16 @@ A reliable visual-performance appliance: one persistent control deck, clean chil
 - **Next:** real browser/shader screenshot test, Windows one-dir .exe build, polished projector/multi-monitor routing, live IPC with authentication and same-origin guards, backpressure and GPU point streaming, native shell evaluation.
 - **Rust/C++ decision:** avoid wholesale rewrite. Profile Rust/wgpu point parsing/LOD or shared-texture transport before introducing another runtime; keep Python research/calibration/ML.
 
+## 2026-12-16 Native Reactive Room operator
+
+An opt-in desktop wizard and a small standalone worker now separate UI,
+dependency setup, and visual inference. Windows one-dir packaging script
+targets no-console .exe; requires CPython 3.12 for model environment setup.
+Two memory defense layers: Windows Job Object when supported and process
+RSS watchdog; CPU-only low-res profile is default. Full Windows build,
+actual RAM peak measurements, projector routing, device/monitor enumeration
+and a unified 3D GPU UI remain unvalidated. Avoid automatic GitHub Actions.
+
 ## Next queue
 1. Replace `display * 1920` assumptions with real monitor enumeration/geometry.
 2. Add live IPC for parameter changes without renderer restart.
