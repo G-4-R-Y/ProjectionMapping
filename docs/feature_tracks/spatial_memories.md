@@ -1,5 +1,13 @@
 # Track — Spatial Memories / Reconstructed Worlds / Human Point Clouds
 
+## 2026-12-16 reactive-room interaction
+
+Three CPU depth-dependent visual materials now exist in `depth_room.py` as
+look-development prototypes. The `spatial_memories` option illustrates layered
+contours, but is not a new GPU point-cloud corridor, a measured depth scan,
+or an integration with pending camera journey PRs. Integration should reuse the
+existing GPU spatial world and preserve scene IDs and camera choreography.
+
 ## Visual north star
 Make a physical wall feel like a passage through a remembered place: recognizable
 geometry from scans, dark negative space, extremely fine white luminous points,
