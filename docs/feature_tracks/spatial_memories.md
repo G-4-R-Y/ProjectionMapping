@@ -51,3 +51,7 @@ saturation, calibrated projector latency, track jitter, resource cleanup and pro
 ## Constraints
 No GitHub Actions; no third-party media without a clear license; assets reproducible;
 browser demo cannot silently gain remote execution; WebGL2 preview is not projector-tested.
+
+## 2026-12-29 — offline frame QA / splat candidate
+
+Independent numerical frame comparison helper (11 isolated tests; no GPU/rig test) measures dark-region leakage and bright-region loss without changing rendering. Use matched captures of accepted monochrome forest/attractor visuals; never equate byte thresholds to physical luminance. Spark 2.5.0 (SOG v3, SPZ v4 decode and VRAM trimming) merits a separate opt-in splat preview after importer/LOD/camera drafts are reconciled. See [dated sweep](../research/2026-12-29.md).
