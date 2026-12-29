@@ -257,3 +257,7 @@ See docs/SPATIAL_STUDIO.md and docs/feature_tracks/spatial_memories.md.
 8. Then integrate performer/audio/room state and neural skinning into one coherent stage system.
 
 The standard for promoted work is not merely “works”. The standard is **worth filming and projecting**. The standard for an early experiment is different: **does it teach us something or open a path worth refining?**
+
+## 2026-12-29 research handoff
+
+Offline frame QA helper reports conditional black leakage and lost highlights, plus code-space errors; absent reference regions are not a pass. Use matching time/seed, camera exposure, registration and channel order. Tested 11 isolated cases on NumPy 2.3.5 (outside project pin); full checkout unavailable due to DNS. No GPU/projector acceptance. See [sweep](docs/research/2026-12-29.md); coordinate existing drafts before promoting renderer changes.
