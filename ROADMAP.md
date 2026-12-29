@@ -641,3 +641,7 @@ Research discipline:
 - E21 -> cross-cutting real-GL visual smoke / shader compile / Event Horizon seam regression
 
 When adding an experiment, link it to a milestone **and update the corresponding feature track** so research prototypes, failures, good presets, measurements and product progress stay synchronized.
+
+## 2026-12-29 — weekly research / digital frame QA
+
+🟡 Independent offline byte-frame regression helper and 11 isolated numerical tests on research branch; no GPU or physical validation. Use registered captures for attractor black-floor A/B and point-cloud/Room Skin comparisons. Spark 2.5.0 splat streaming is an opt-in research candidate after pending importer/LOD/camera drafts; SolarWM-Lite, SparkStreamer StepRelay, LightX2V and Diffusers updates remain isolated research. See [dated sweep](docs/research/2026-12-29.md). No milestone promoted.
